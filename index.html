@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A browser-based spam email detector demo using a lightweight Naive Bayes text classifier.">
+<title>MailShield AI — Spam Email Detector</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a2e;--panel2:#0d1527;--line:#263653;--text:#edf3ff;--muted:#9aaac5;--blue:#6b8cff;--cyan:#4dd7e8;--green:#35d39a;--red:#ff6f83;--yellow:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#18264b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:36px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#081226;font-size:22px}.tag{font-size:12px;color:#a9bbdc;border:1px solid var(--line);padding:6px 10px;border-radius:30px}
+.hero{text-align:center;margin:22px auto 30px;max-width:760px}.eyebrow{color:var(--cyan);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:11px}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:12px 0}.grad{background:linear-gradient(90deg,#91a8ff,#53e0e5);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);margin:0 auto;max-width:620px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,rgba(20,31,54,.96),rgba(12,20,37,.98));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.panel h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+label{display:block;font-size:13px;color:#c8d5ed;margin-bottom:8px;font-weight:650}textarea{width:100%;min-height:225px;resize:vertical;background:#091225;border:1px solid #2b3d5d;border-radius:13px;color:var(--text);padding:15px;font:14px/1.6 inherit;outline:none}textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6b8cff22}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.primary{background:linear-gradient(100deg,var(--blue),#4bbdd8);color:#071226;flex:1}.secondary{background:#1b2944;color:#dbe7ff;border:1px solid #344968}.btn:hover{filter:brightness(1.1)}.result{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:17px;background:#0a1427;display:none}.result.show{display:block}.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.status{font-size:19px;font-weight:850}.status.spam{color:var(--red)}.status.ham{color:var(--green)}.confidence{font-size:13px;color:var(--muted)}.meter{height:9px;background:#25334d;border-radius:20px;margin:13px 0;overflow:hidden}.meter span{height:100%;display:block;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:20px}.explain{font-size:13px;color:#b9c8e1}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{font-size:11px;padding:5px 9px;border-radius:30px;background:#30243a;color:#ffb6c0;border:1px solid #68404d}.chip.safe{background:#14352f;color:#9af0d0;border-color:#276a58}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.stat{background:#0b1528;border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{display:block;font-size:23px}.stat small{color:var(--muted)}.history{margin-top:18px}.history-item{padding:10px 0;border-bottom:1px solid #263653;display:flex;justify-content:space-between;gap:8px;font-size:12px}.history-item:last-child{border:0}.history-item span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-item b.spam{color:var(--red)}.history-item b.ham{color:var(--green)}.tips{display:grid;gap:10px}.tip{display:flex;gap:10px;font-size:13px;color:#bdcbe2}.tip i{font-style:normal;color:var(--cyan);font-weight:900}.note{margin-top:20px;color:#899bb9;font-size:11px;text-align:center}.footer{color:#7485a3;font-size:12px;text-align:center;margin:30px 0 8px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.wrap{padding:16px}.top{margin-bottom:22px}.panel{padding:17px}.hero{margin-top:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">✉</div><span>MailShield <span class="grad">AI</span></span></div><span class="tag">STUDENT AI PROJECT · DEMO</span></header>
+<section class="hero"><div class="eyebrow">Smart email security</div><h1>Detect spam.<br><span class="grad">Stay protected.</span></h1><p>Paste an email message and let the text classifier estimate whether it looks like spam or a legitimate message.</p></section>
+<main class="layout">
+<section class="panel">
+<h2>Email analyzer</h2><p class="sub">Paste the email subject and body below. Do not paste passwords, OTPs or private information.</p>
+<label for="emailText">Email content</label>
+<textarea id="emailText" placeholder="Subject: Congratulations! You have won a prize&#10;&#10;Dear user, claim your reward now..."></textarea>
+<div class="actions"><button class="btn primary" id="analyzeBtn">✦ Analyze email</button><button class="btn secondary" id="sampleBtn">Load example</button><button class="btn secondary" id="clearBtn">Clear</button></div>
+<div class="result" id="result" aria-live="polite"><div class="result-head"><div><div class="confidence">CLASSIFICATION RESULT</div><div class="status" id="status">—</div></div><div class="confidence" id="confidence">—</div></div><div class="meter"><span id="meterFill"></span></div><div class="explain" id="explanation"></div><div class="chips" id="signals"></div></div>
+</section>
+<aside>
+<section class="panel"><h2>Analysis overview</h2><p class="sub">Results from this browser session</p><div class="statgrid"><div class="stat"><b id="total">0</b><small>Emails checked</small></div><div class="stat"><b id="spamCount">0</b><small>Flagged as spam</small></div></div><div class="history"><h2>Recent checks</h2><div id="historyList" class="sub" style="margin-top:10px">No analysis yet.</div></div></section>
+<section class="panel" style="margin-top:18px"><h2>Safety tips</h2><p class="sub">A quick reminder before you click.</p><div class="tips"><div class="tip"><i>✓</i><span>Check the sender's email address carefully.</span></div><div class="tip"><i>✓</i><span>Be cautious with urgent requests and unexpected prizes.</span></div><div class="tip"><i>✓</i><span>Never share passwords, OTPs or banking details.</span></div><div class="tip"><i>✓</i><span>Verify links using the organisation's official website.</span></div></div></section>
+</aside>
+</main>
+<div class="note">Educational prototype. This classifier runs in your browser; it does not upload or store email text on a server.</div>
+<footer class="footer">Built as a beginner-friendly AI/ML portfolio project · MailShield AI</footer>
+</div>
+<script>
+// Small labelled example corpus used to build a Multinomial Naive Bayes text model.
+// This is a learning/demo dataset, not a production-grade spam filter.
+const training = [
+["win cash prize claim free offer now","spam"],["urgent account verify password click link","spam"],["congratulations you have won a lottery prize","spam"],["limited time offer buy now discount","spam"],["claim your free gift card today","spam"],["you are selected winner send bank details","spam"],["earn money fast work from home guaranteed","spam"],["cheap loan instant approval apply now","spam"],["act now your reward expires today","spam"],["free entry in our contest click here","spam"],["dear customer update account immediately","spam"],["exclusive deal free subscription unsubscribe","spam"],["investment guaranteed high returns join now","spam"],["get cash bonus by clicking this link","spam"],["your package is waiting pay delivery fee","spam"],
+["hello please find attached meeting notes","ham"],["team meeting is scheduled for tomorrow","ham"],["your assignment submission deadline is friday","ham"],["thank you for your order receipt attached","ham"],["the class will begin at ten am","ham"],["please review the project report","ham"],["can we reschedule our appointment","ham"],["your application has been received","ham"],["monthly statement is ready to view","ham"],["hi are you available for a call","ham"],["lecture notes are shared in the class group","ham"],["the interview is confirmed for monday","ham"],["please let me know if you have questions","ham"],["your password was changed successfully","ham"],["here is the agenda for our discussion","ham"]
+];
+const tokenize = s => (s.toLowerCase().match(/[a-z0-9']+/g)||[]).filter(w=>w.length>1);
+const vocab = new Set(); const docs={spam:0,ham:0}; const counts={spam:{},ham:{}}; const totals={spam:0,ham:0};
+training.forEach(([text,label])=>{docs[label]++;tokenize(text).forEach(w=>{vocab.add(w);counts[label][w]=(counts[label][w]||0)+1;totals[label]++;});});
+function classify(text){
+ const words=tokenize(text); if(words.length<2) return {error:"Please enter a little more email text (at least two words)."};
+ const V=vocab.size, scores={};
+ ["spam","ham"].forEach(label=>{scores[label]=Math.log(docs[label]/training.length);words.forEach(w=>{scores[label]+=Math.log(((counts[label][w]||0)+1)/(totals[label]+V));});});
+ const max=Math.max(scores.spam,scores.ham), pS=Math.exp(scores.spam-max)/(Math.exp(scores.spam-max)+Math.exp(scores.ham-max));
+ const signals=[...new Set(words.filter(w=>/(free|win|winner|prize|claim|urgent|cash|bonus|lottery|guaranteed|offer|click|password|loan|reward|bank|gift|verify|limited)/.test(w)))];
+ return {label:pS>=.5?"spam":"ham",confidence:Math.round((pS>=.5?pS:1-pS)*100),spamProbability:Math.round(pS*100),signals};
+}
+let checks=0, flagged=0; const history=[];
+const $=id=>document.getElementById(id);
+function analyze(){
+ const text=$("emailText").value.trim(); if(!text){$("emailText").focus();return;}
+ const r=classify(text); const box=$("result");box.classList.add("show");
+ if(r.error){$("status").textContent="More text needed";$("status").className="status";$("confidence").textContent="";$("explanation").textContent=r.error;$("signals").innerHTML="";$("meterFill").style.width="0";return;}
+ checks++;if(r.label==="spam")flagged++;
+ $("total").textContent=checks;$("spamCount").textContent=flagged;
+ $("status").textContent=r.label==="spam"?"⚠ Likely Spam":"✓ Likely Not Spam";
+ $("status").className="status "+r.label;$("confidence").textContent="Estimated confidence: "+r.confidence+"%";
+ $("meterFill").style.width=r.confidence+"%";
+ $("explanation").textContent=r.label==="spam"?"This message contains patterns more commonly seen in the demo spam examples. Treat it cautiously.":"This message is closer to the legitimate examples in the demo dataset. Still verify the sender and links.";
+ $("signals").innerHTML=r.signals.length?r.signals.map(w=>'<span class="chip">'+escapeHtml(w)+'</span>').join(""):'<span class="chip safe">No obvious alert terms found</span>';
+ history.unshift({label:r.label,text:text.slice(0,52).replace(/\s+/g," "),confidence:r.confidence});history.splice(5);
+ $("historyList").innerHTML=history.map(h=>'<div class="history-item"><span>'+escapeHtml(h.text)+'</span><b class="'+h.label+'">'+h.label.toUpperCase()+'</b></div>').join("");
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("analyzeBtn").addEventListener("click",analyze);
+$("sampleBtn").addEventListener("click",()=>{$("emailText").value="Subject: Congratulations! You won a FREE cash prize. Claim your reward now. This limited offer expires today. Click here to verify your account.";});
+$("clearBtn").addEventListener("click",()=>{$("emailText").value="";$("result").classList.remove("show");});
+</script>
+</body></html>
